@@ -53,14 +53,16 @@ Des installeurs sont disponibles pour **Linux**, **macOS** et **Windows** dans l
 
 ➡️ **https://github.com/GBonnaire/skeleton-installer/tree/main/wordpress-plugin**
 
-Ils reproduisent le clonage du squelette : réinitialisation de l'historique Git (départ propre), puis build + démarrage des conteneurs Docker.
+Contrairement à l'installation manuelle, l'installeur automatise tout le démarrage : il clone le squelette, réinitialise l'historique Git (départ propre), supprime le `README.md` du squelette, déduit le **slug du plugin** du nom du répertoire de destination (minuscules, séparateurs `-`) et l'injecte à la place de `PLUGIN_NAME` dans `docker-compose.yml`, puis construit et démarre les conteneurs Docker (`docker compose up -d --build`) et attend que le conteneur `claudeai` soit prêt.
 
 > Prérequis : **Git** et **Docker** (avec Docker Compose) installés.
+>
+> Le nom du répertoire de destination détermine le slug du plugin (`wp-content/plugins/<slug>`) — choisissez-le en conséquence.
 
 ### Linux / macOS
 
 ```bash
-# Utiliser l'installeur (remplacer mon-plugin par le nom de votre plugin slugentifié)
+# Utiliser l'installeur (remplacer mon-plugin par le nom de votre plugin slugifié)
 curl -fsSL https://raw.githubusercontent.com/GBonnaire/skeleton-installer/main/wordpress-plugin/create-project.sh | bash -s mon-plugin
 ```
 
@@ -79,10 +81,10 @@ create-project.bat mon-plugin
 create-project.sh|.bat [repertoire-destination] [url-du-depot-git]
 ```
 
-- `repertoire-destination` *(optionnel)* — dossier cible (par défaut : demandé, ou `.` = répertoire courant qui doit être vide).
+- `repertoire-destination` *(optionnel)* — dossier cible ; si omis, demandé de manière interactive (par défaut `.` = répertoire courant, qui doit être vide).
 - `url-du-depot-git` *(optionnel)* — par défaut `https://github.com/GBonnaire/skeleton-wordpress-plugin.git`.
 
-> ⚠️ Que vous passiez par un installeur ou non, éditez ensuite `docker-compose.yml` et remplacez `PLUGIN_NAME` (voir [Installation manuelle](#installation-manuelle)) avant de démarrer les conteneurs.
+À la fin, l'installeur affiche les URLs des services et les prochaines étapes : terminer l'installation de WordPress sur http://localhost, activer le plugin depuis **Extensions**, puis lancer le skill Claude Code `/init-skeleton` depuis le conteneur `claudeai` (`docker compose exec claudeai bash`).
 
 ---
 
