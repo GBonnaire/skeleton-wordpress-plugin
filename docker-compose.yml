@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+    claudeai:
+        build:
+            context: ./docker/claudeai
+            dockerfile: Dockerfile
+        volumes:
+            - ./:/var/www/app
+        depends_on:
+            - db
+            - maildev
+            - wordpress
+    wordpress:
+        image: wordpress:php8.4
+        ports:
+            - "80:80"
+        depends_on:
+            - db
+            - maildev
+        environment:
+            WORDPRESS_DB_HOST: db
+            WORDPRESS_DB_USER: admin
+            WORDPRESS_DB_PASSWORD: admin
+            WORDPRESS_DB_NAME: wordpress
+        volumes:
+            - ./plugin:/var/www/html/wp-content/plugins/PLUGIN_NAME
+            - ./wp:/var/www/html
+    db:
+        image: mariadb
+        environment:
+            MYSQL_ROOT_PASSWORD: root
+            MYSQL_DATABASE: wordpress
+            MYSQL_USER: admin
+            MYSQL_PASSWORD: admin
+    phpmyadmin:
+        image: phpmyadmin
+        ports:
+            - "8080:80"
+        depends_on:
+            - db
+    maildev:
+        image: maildev/maildev
+        command: bin/maildev --web 80 --smtp 25 --hide-extensions STARTTLS
+        ports:
+            - "8081:80"
