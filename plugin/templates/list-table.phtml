@@ -1,0 +1,28 @@
+<?php
+/* render with : $this->render('list-table', ['table' => $table, 'notice' => $notice]); */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Exit if accessed directly.
+}
+
+/* @var $table \ExampleListTable */
+/* @var $notice string|null */
+/* @var $plugin \GBO\Wordpress\Plugins\MPT\Plugin */
+?>
+<div class="wrap">
+    <h1><?php echo esc_html__( 'Liste des articles', 'default' ); ?></h1>
+
+    <?php if ( $notice ): ?>
+        <div class="notice notice-success is-dismissible">
+            <p><?php echo esc_html( $notice ); ?></p>
+        </div>
+    <?php endif; ?>
+
+    <form method="get" action="">
+        <input type="hidden" name="page" value="<?php echo esc_attr( $table->plugin->PREFIX . '_example_list' ); ?>" />
+        <?php
+        $table->search_box( __( 'Rechercher', 'default' ), 'mpt_search' );
+        $table->display();
+        ?>
+    </form>
+</div>
