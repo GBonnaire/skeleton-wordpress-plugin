@@ -18,6 +18,7 @@
 - [Structure du projet](#structure-du-projet)
 - [Architecture du plugin (MVC)](#architecture-du-plugin-mvc)
 - [Commandes WP-CLI](#commandes-wp-cli)
+  - [Utiliser WP-CLI](#utiliser-wp-cli)
 - [Intégration Claude Code](#intégration-claude-code)
 - [Commandes utiles](#commandes-utiles)
 
@@ -41,8 +42,8 @@ Ce squelette fournit une base de développement complète pour créer un **plugi
 | **Back-end** | WordPress ≥ 6.0, PHP 8.4 |
 | **Base de données** | MariaDB (via `$wpdb` / `dbDelta()`) |
 | **Vues** | Fichiers `.phtml` (`templates/`) |
-| **Infra** | Docker Compose (WordPress, MariaDB, PhpMyAdmin, MailDev, conteneur `claudeai`) |
-| **CLI** | WP-CLI (commandes du plugin dans `src/Command/`) |
+| **Infra** | Docker Compose (WordPress, WP-CLI, MariaDB, PhpMyAdmin, MailDev, conteneur `claudeai`) |
+| **CLI** | WP-CLI (service Docker `wordpress-cli`, commandes du plugin dans `src/Command/`) |
 | **Outillage IA** | Claude Code (skills, mémoire projet) |
 
 ---
@@ -101,7 +102,7 @@ cd mon-plugin
 rm -rf .git && git init
 ```
 
-> ⚠️ **Avant de lancer les conteneurs**, éditez `docker-compose.yml` et remplacez `PLUGIN_NAME` (dans le volume du service `wordpress`) par le nom réel de votre plugin :
+> ⚠️ **Avant de lancer les conteneurs**, éditez `docker-compose.yml` et remplacez `PLUGIN_NAME` (dans les volumes des services `wordpress` **et** `wordpress-cli`) par le nom réel de votre plugin :
 >
 > ```yaml
 > volumes:
@@ -134,7 +135,7 @@ Une fois les conteneurs démarrés (`docker compose up -d`) :
 | **PhpMyAdmin** | http://localhost:8080 | Administration MariaDB |
 | **MailDev** | http://localhost:8081 | Capture & visualisation des emails |
 
-Conteneurs Docker (`docker-compose.yml`) : `wordpress` (`wordpress:php8.4`), `db` (MariaDB), `phpmyadmin`, `maildev`, `claudeai` (environnement de développement IA).
+Conteneurs Docker (`docker-compose.yml`) : `wordpress` (`wordpress:php8.4`), `db` (MariaDB), `phpmyadmin`, `maildev`, `claudeai` (environnement de développement IA), et `wordpress-cli` (`wordpress:cli-php8.4`, profil `cli` : lancé à la demande, pas par `docker compose up -d` — voir [Utiliser WP-CLI](#utiliser-wp-cli)).
 
 > Depuis le conteneur `claudeai`, WordPress est joignable en interne via `wordpress:80` (nom du service Docker), pas `localhost`.
 
@@ -201,6 +202,48 @@ wp <prefix> <commande> [--options]
 
 Le métier reste dans un service ; la commande se contente de lire les arguments, d'appeler le service et de formater la sortie via l'API WP-CLI (`WP_CLI::log()`, `WP_CLI::success()`, `WP_CLI::error()`…).
 
+### Utiliser WP-CLI
+
+WP-CLI est fourni par le service Docker `wordpress-cli` (image `wordpress:cli-php8.4`). Il partage la même base de données, la même racine WordPress (`./wp`) et le même montage du plugin que le service `wordpress`.
+
+Ce service est déclaré dans le **profil `cli`** : il n'est pas démarré par `docker compose up -d` et s'exécute ponctuellement, une commande à la fois, via `docker compose run`. Son point d'entrée étant `wp`, on passe directement les arguments WP-CLI :
+
+```bash
+docker compose run --rm wordpress-cli <commande wp> [arguments]
+```
+
+> Les conteneurs `wordpress` et `db` doivent être démarrés (`docker compose up -d`) et WordPress installé. L'option `--rm` supprime le conteneur éphémère après exécution.
+
+Exemples :
+
+```bash
+# Informations et aide
+docker compose run --rm wordpress-cli --info
+docker compose run --rm wordpress-cli help
+
+# Installer WordPress sans passer par l'assistant web
+docker compose run --rm wordpress-cli core install \
+    --url=http://localhost --title="Mon site" \
+    --admin_user=admin --admin_password=admin --admin_email=admin@example.com
+
+# Gérer les extensions
+docker compose run --rm wordpress-cli plugin list
+docker compose run --rm wordpress-cli plugin activate <plugin-slug>
+
+# Exécuter les commandes du plugin
+docker compose run --rm wordpress-cli <prefix> <commande> [--options]
+docker compose run --rm wordpress-cli help <prefix>
+```
+
+Pour éviter de retaper le préfixe Docker, un alias shell est pratique :
+
+```bash
+alias wp='docker compose run --rm wordpress-cli'
+wp plugin list
+```
+
+> Le conteneur tourne avec l'utilisateur `www-data` (`33:33`), comme le serveur web : les fichiers créés par WP-CLI (extensions, uploads…) gardent donc les bons droits.
+
 ---
 
 ## Intégration Claude Code
@@ -236,8 +279,8 @@ docker compose exec claudeai bash # ouvrir un shell dans l'environnement de dév
 docker compose logs -f wordpress  # suivre les logs du conteneur WordPress
 docker compose down               # arrêter les conteneurs
 
-# WP-CLI (depuis le conteneur claudeai ou wordpress, si WP-CLI y est installé)
-wp plugin list
-wp plugin activate <plugin-slug>
-wp <prefix> <commande> [--options]
+# WP-CLI (service wordpress-cli, profil « cli », lancé à la demande)
+docker compose run --rm wordpress-cli plugin list
+docker compose run --rm wordpress-cli plugin activate <plugin-slug>
+docker compose run --rm wordpress-cli <prefix> <commande> [--options]
 ```
