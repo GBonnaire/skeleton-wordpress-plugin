@@ -17,7 +17,7 @@ En-tête WordPress, constantes, include de `autoload.php`, puis instanciation de
  * Plugin Template
  *
  * @package   my_plugin_template
- * @copyright Copyright (C) 2025, BPX
+ * @copyright Copyright (C) 2025, GBO
  *
  * @wordpress-plugin
  * Plugin Name: Plugin Template
@@ -56,7 +56,7 @@ function MPT_load() {
 add_action( 'plugins_loaded', 'MPT_load' );
 ```
 
-Le fichier racine embarque aussi le helper de debug `bpx_dd($var, $die = true)` (dump coloré + `die`), défini sous garde `function_exists`.
+Le fichier racine embarque aussi le helper de debug `gbo_dd($var, $die = true)` (dump coloré + `die`), défini sous garde `function_exists`.
 
 **`MPT_VERSION` doit être synchronisé avec le `Version:` du docblock** — voir [[db-schema-version-bump]].
 

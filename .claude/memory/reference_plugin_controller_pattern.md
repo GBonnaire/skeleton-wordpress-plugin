@@ -111,7 +111,7 @@ class MonModule extends AbstractController
     /** Page admin : AFFICHE le HTML */
     public function menu(): void
     {
-        add_submenu_page('bpx', MPT_NAME, MPT_NAME, 'manage_options', $this->plugin::PREFIX . '_page', function () {
+        add_submenu_page('mpt', MPT_NAME, MPT_NAME, 'manage_options', $this->plugin::PREFIX . '_page', function () {
             $this->display('admin/dashboard', ['version' => MPT_VERSION]);
         });
     }
@@ -170,7 +170,7 @@ $this->controllers['mon-module'] = new \GBO\Wordpress\Plugins\MPT\Controller\Mon
 
 ## Exemple de référence : `src/Controller/Settings.php`
 
-Page de réglages branchée sur le menu commun « GBonnaire » (slug `bpx`), avec Settings API.
+Page de réglages branchée sur le menu commun « GBonnaire » (slug `mpt`), avec Settings API.
 
 ```php
 <?php
@@ -222,7 +222,7 @@ class Settings extends AbstractController
     public function menu(): void
     {
         // Crée le menu éditeur commun s'il n'existe pas déjà
-        if (menu_page_url('bpx') !== false) {
+        if (menu_page_url('mpt') !== false) {
             add_menu_page($this->getPlugin()::EDITOR_NAME, $this->getPlugin()::EDITOR_NAME, 'manage_options', $this->getPlugin()::PREFIX, '', 'dashicons-editor-bold');
             add_submenu_page($this->getPlugin()::PREFIX, 'Info', 'Info', 'manage_options', $this->getPlugin()::PREFIX, function () {
                 echo "<div class='wrap'><h2>GBonnaire extensions</h2><p>Cliquez sur l'extension dans le menu pour la paramétrer</p>"
@@ -231,7 +231,7 @@ class Settings extends AbstractController
         }
 
         add_submenu_page(
-            'bpx',
+            'mpt',
             "Paramètres Général - " . MPT_NAME,
             MPT_NAME . ' - Général',
             'manage_options',
