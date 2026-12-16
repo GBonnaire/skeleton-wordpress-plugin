@@ -6,6 +6,6 @@ metadata:
 ---
 
 WordPress est accessible en interne via `wordpress:80` (dans le container Docker).
-Port mapping : `8080:80` (hôte:container).
+Port mapping : `80:80` (hôte:container).
 
-**How to apply:** Pour tester l'accès HTTP à WordPress depuis les outils bash, utiliser `wordpress:80` plutôt que `localhost:8080`.
+**How to apply:** Pour tester l'accès HTTP à WordPress depuis les outils bash, utiliser `wordpress:80` plutôt que `localhost:80`.

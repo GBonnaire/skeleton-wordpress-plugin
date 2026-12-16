@@ -32,8 +32,8 @@ Git : [URL du repository si trouvé dans .git/config]
 
 INSTRUCTIONS D'ANALYSE :
 
-1. Commence par explorer la structure du projet du répertoire `src` avec `ls -la`
-2. Analyse le fichier php du répertoire src (pas le autoload.php)
+1. Commence par explorer la structure du projet du répertoire `plugin` avec `ls -la`
+2. Analyse le fichier php du répertoire plugin (pas le autoload.php)
 3. Si .git/config existe, extrais l'URL du repository
 
 IMPORTANT :
