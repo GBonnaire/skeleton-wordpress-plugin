@@ -43,6 +43,7 @@ services:
         volumes:
             - ./docker/wordpress/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
             - ./plugin:/var/www/html/wp-content/plugins/PLUGIN_NAME
+            - ./theme:/var/www/html/wp-content/themes/PLUGIN_NAME
             - ./wp:/var/www/html
         entrypoint: [ "wp" ]
     db:
@@ -52,6 +53,8 @@ services:
             MYSQL_DATABASE: wordpress
             MYSQL_USER: admin
             MYSQL_PASSWORD: admin
+        volumes:
+            - db_data:/var/lib/mysql
     phpmyadmin:
         image: phpmyadmin
         ports:
@@ -63,3 +66,5 @@ services:
         command: bin/maildev --web 80 --smtp 25 --hide-extensions STARTTLS
         ports:
             - "8081:80"
+volumes:
+    db_data:

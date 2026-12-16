@@ -26,8 +26,16 @@ Pose les questions suivantes (si tu n'as pas l'informations) :
 - Les données qui vont être saisie par l'utilisateur
 - Les données qui vont être afficher et le format
 - Les paramètres (réglages) d'administration
+- Créer un plugin Oui / Non
+- Créer un thème Oui / Non
 
 ## A exécuter une fois tous les éléments et avant les commandes
+
+En fonction des réponses à ces questions, lance les étapes suivantes :
+- Si le plugin n'est pas demandé, supprimer le répertoire plugin et le lien dans docker-compose
+- Si le thème n'est pas demandé, supprimer le répertoire theme et le lien dans docker-compose
+
+Si le docker-compose est modifier, relancer la commande `docker-compose up -d`
 
 Une fois tous les éléments récoltés lance les étapes suivantes :
 - renommer les fichier my_plugin_template.php par le nom du plugin

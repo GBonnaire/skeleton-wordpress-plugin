@@ -33,6 +33,36 @@ if ! command_exists npx; then
 fi
 echo -e "${GREEN}✓ npx found: $(npx --version)${NC}"
 
+# Check uv (Python package manager)
+if ! command_exists uv; then
+    echo -e "${YELLOW}uv is not installed.${NC}"
+    read -r -p "Do you want to install uv now? [y/N] " install_uv
+    if [[ "$install_uv" =~ ^[YyOo]$ ]]; then
+        echo -e "\n${BLUE}Installing uv...${NC}\n"
+        if command_exists curl; then
+            curl -LsSf https://astral.sh/uv/install.sh | sh
+        elif command_exists wget; then
+            wget -qO- https://astral.sh/uv/install.sh | sh
+        else
+            echo -e "${RED}Error: curl or wget is required to install uv.${NC}"
+            exit 1
+        fi
+
+        # Make uv available in the current session
+        export PATH="$HOME/.local/bin:$PATH"
+
+        if ! command_exists uv; then
+            echo -e "${RED}Error: uv installation failed.${NC}"
+            exit 1
+        fi
+    else
+        echo -e "${RED}Error: uv is required but is not installed.${NC}"
+        echo -e "Install it manually: ${BLUE}curl -LsSf https://astral.sh/uv/install.sh | sh${NC}"
+        exit 1
+    fi
+fi
+echo -e "${GREEN}✓ uv found: $(uv --version)${NC}"
+
 # Run BMad installation
 echo -e "\n${YELLOW}Running: npx bmad-method install${NC}\n"
 cd /var/www/app && npx bmad-method install
