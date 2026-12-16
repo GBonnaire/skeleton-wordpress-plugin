@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly.
 }
 
-/* @var $table \ExampleListTable */
+/* @var $table \GBO\Wordpress\Plugins\MPT\Controller\ExampleListTable */
 /* @var $notice string|null */
 /* @var $plugin \GBO\Wordpress\Plugins\MPT\Plugin */
 ?>
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     <?php endif; ?>
 
     <form method="get" action="">
-        <input type="hidden" name="page" value="<?php echo esc_attr( $table->plugin->PREFIX . '_example_list' ); ?>" />
+        <input type="hidden" name="page" value="<?php echo esc_attr( $plugin::PREFIX . '_example_list' ); ?>" />
         <?php
         $table->search_box( __( 'Rechercher', 'default' ), 'mpt_search' );
         $table->display();

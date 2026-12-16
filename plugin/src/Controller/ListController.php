@@ -2,6 +2,8 @@
 
 namespace GBO\Wordpress\Plugins\MPT\Controller;
 
+use GBO\Wordpress\Plugins\MPT\Plugin;
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
@@ -16,8 +18,6 @@ if ( class_exists( 'WP_List_Table' ) ) {
     class ExampleListTable extends \WP_List_Table
     {
         private const PER_PAGE = 2;
-
-        private array $items = [];
 
         public function __construct( array $items = [] )
         {
@@ -65,7 +65,7 @@ if ( class_exists( 'WP_List_Table' ) ) {
         {
             $totalItems = count($this->items);
             $perPage = self::PER_PAGE;
-            $currentPage = $this->get_paged();
+            $currentPage = $this->get_pagenum();
             $totalPages = (int) ceil($totalItems / $perPage);
 
             if ($totalPages < 1) {
@@ -107,6 +107,10 @@ if ( class_exists( 'WP_List_Table' ) ) {
          */
         public function column_default( $item, $column_name ): string
         {
+            if ( isset($item[$column_name]) && $item[$column_name] !== '' ) {
+                return esc_html((string) $item[$column_name]);
+            }
+
             return '<span class="mpt-empty-value">' . esc_html__( '-', 'default' ) . '</span>';
         }
 
@@ -116,21 +120,21 @@ if ( class_exists( 'WP_List_Table' ) ) {
         private function getRowActions( array $item ): array
         {
             $id = (int) $item['id'];
-            $pageSlug = $this->plugin::PREFIX . '_example_list';
+            $postAction = Plugin::PREFIX . '_example_action';
 
             $editUrl = add_query_arg([
-                'page' => $pageSlug,
-                'action' => 'edit',
+                'action' => $postAction,
+                'row_action' => 'edit',
                 'id' => $id,
                 '_wpnonce' => wp_create_nonce('mpt_example_edit_' . $id),
-            ], admin_url('admin.php'));
+            ], admin_url('admin-post.php'));
 
             $deleteUrl = add_query_arg([
-                'page' => $pageSlug,
-                'action' => 'delete',
+                'action' => $postAction,
+                'row_action' => 'delete',
                 'id' => $id,
                 '_wpnonce' => wp_create_nonce('mpt_example_delete_' . $id),
-            ], admin_url('admin.php'));
+            ], admin_url('admin-post.php'));
 
             return [
                 'edit' => '<a href="' . esc_url($editUrl) . '">' . esc_html__( 'Éditer', 'default' ) . '</a>',
@@ -238,7 +242,7 @@ class ListController extends AbstractController
             wp_die(esc_html__( 'Vous n’avez pas la permission de réaliser cette action.', 'default' ));
         }
 
-        $rawAction = isset($_GET['action']) ? wp_unslash($_GET['action']) : '';
+        $rawAction = isset($_GET['row_action']) ? wp_unslash($_GET['row_action']) : '';
         $rawId = isset($_GET['id']) ? wp_unslash($_GET['id']) : '';
 
         $action = is_scalar($rawAction) ? sanitize_key((string) $rawAction) : '';
