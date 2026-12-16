@@ -3,7 +3,7 @@
  * Plugin Template
  *
  * @package   my_plugin_template
- * @copyright Copyright (C) 2025, BPX
+ * @copyright Copyright (C) 2025, GBO
  *
  * @wordpress-plugin
  * Plugin Name: Plugin Template
@@ -46,8 +46,8 @@ function MPT_load() {
 add_action( 'plugins_loaded', 'MPT_load' );
 
 // Make DEBUG on DEV (kept same helpers as other GBO plugins)
-if ( ! function_exists( 'bpx_dd' ) ) {
-    function bpx_dd($var, $die = true) {
+if ( ! function_exists( 'gbo_dd' ) ) {
+    function gbo_dd($var, $die = true) {
         ini_set("highlight.keyword", "#a50000;  font-weight: bolder");
         ini_set("highlight.string", "#5825b6; font-weight: lighter; ");
         ob_start();

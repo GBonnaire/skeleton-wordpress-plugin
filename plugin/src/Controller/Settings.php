@@ -50,7 +50,7 @@ class Settings extends AbstractController
     public function menu(): void
     {
         // Create/attach to GBonnaire main menu
-        if (menu_page_url('bpx') !== false) {
+        if (menu_page_url('mpt') !== false) {
             add_menu_page($this->getPlugin()::EDITOR_NAME, $this->getPlugin()::EDITOR_NAME, 'manage_options', $this->getPlugin()::PREFIX, '', 'dashicons-editor-bold');
             add_submenu_page($this->getPlugin()::PREFIX, 'Info', 'Info', 'manage_options', $this->getPlugin()::PREFIX, function () {
                 echo "<div class='wrap'><h2>GBonnaire extensions</h2><p>Cliquez sur l'extension dans le menu pour la paramétrer</p>" . apply_filters($this->getPlugin()::PREFIX.'_plugin_info', '') . "</div>";
@@ -58,7 +58,7 @@ class Settings extends AbstractController
         }
 
         add_submenu_page(
-            'bpx',
+            'mpt',
             "Paramètres Général - " . MPT_NAME,
             MPT_NAME . ' - Général',
             'manage_options',
